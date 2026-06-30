@@ -14,7 +14,7 @@ COPY src ./src
 RUN npm run build
 
 # Amazon RDS CA bundle — verified against at runtime
-ADD https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem ./global-bundle.pem
+ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem ./global-bundle.pem
 
 FROM public.ecr.aws/lambda/nodejs:24
 
