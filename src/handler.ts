@@ -2,6 +2,7 @@ import { S3Event } from "aws-lambda"
 import { readFileSync } from "node:fs"
 import { Pool } from "pg"
 import { SendMessageCommand, SQSClient } from "@aws-sdk/client-sqs"
+import Redis from "ioredis"
 
 // Module scope so they survive across warm invocations.
 const pool = new Pool({
@@ -16,6 +17,9 @@ const pool = new Pool({
   },
 })
 const sqs = new SQSClient({})
+// Pings the SSE layer that a compression changed. 
+const redis = new Redis(process.env.REDIS_URL!, { lazyConnect: true, maxRetriesPerRequest: null })
+redis.on("error", () => { })
 
 export const handler = async (event: S3Event): Promise<void> => {
   for (const record of event.Records) {
@@ -51,5 +55,8 @@ export const handler = async (event: S3Event): Promise<void> => {
         }),
       }),
     )
+
+    // Wake any open SSE stream watching this compression (PENDING_UPLOAD → QUEUED).
+    await redis.publish(`compression:${rows[0].id}`, "queued").catch(() => { })
   }
 }
