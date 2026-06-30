@@ -9,6 +9,6 @@ export default defineConfig({
     clean: true,
     minify: true,
     sourcemap: true,
-    noExternal: ['pg', '@aws-sdk/client-sqs'],
+    noExternal: ['pg', '@aws-sdk/client-sqs', 'ioredis'],
     external: ['pg-native']
 })
